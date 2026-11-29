@@ -1,5 +1,5 @@
 // Service worker: приложение открывается без интернета, а при наличии сети всегда грузится свежая версия.
-const CACHE = 'wishjar-v1';
+const CACHE = 'wishjar-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
