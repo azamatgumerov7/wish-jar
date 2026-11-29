@@ -627,7 +627,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     const d = it.filter(w => w.status === 'done').length;
     $('#shelfTitle').textContent = 'Банка №' + n;
     $('#shelfSub').textContent = (owner === ME() ? 'Твои желания' : 'Желания ' + genitive(nameOf(owner))) + ' · сбылось ' + d + ' из ' + it.length;
-    $('#shelfList').innerHTML = it.map(w => '<div class="sl-item ' + w.status + '"><span class="e">' + esc(iconOf(w.emoji)) + '</span><span class="t">' + esc(w.text) + '</span><span class="st">' + (w.status === 'done' ? '✨ сбылось' : w.status === 'taken' ? '🪄 исполняется' : 'ждёт') + '</span></div>').join('');
+    $('#shelfList').innerHTML = it.map(w => '<div class="sl-item st-' + w.status + '"><span class="e">' + esc(iconOf(w.emoji)) + '</span><span class="t">' + esc(w.text) + '</span><span class="st">' + (w.status === 'done' ? '✨ сбылось' : w.status === 'taken' ? '🪄 исполняется' : 'ждёт') + '</span></div>').join('');
     open('#sShelf');
   }
   $('#shelf').addEventListener('click', e => { const b = e.target.closest('[data-jar]'); if (b) shelfTap(b); });
