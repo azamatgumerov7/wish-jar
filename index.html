@@ -376,7 +376,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.6';
+  const VERSION = '1.6.1';
   const DATA_PATH = 'data.json';
   const CAP = 12;          // желаний в одной банке; заполненная банка уезжает на полку, начинается новая
   const LS = 'wishjar-data', LS_GH = 'wishjar-gh', LS_ME = 'wishjar-me';
@@ -625,8 +625,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     const owner = ownerOfView(), it = jarItems(owner, n).sort((a, b) => a.created - b.created);
     $('#shelfDraw').style.display = owner !== ME() && it.some(w => w.status === 'wish') ? '' : 'none';
     const d = it.filter(w => w.status === 'done').length;
-    $('#shelfTitle').textContent = 'Банка №' + n;
-    $('#shelfSub').textContent = (owner === ME() ? 'Твои желания' : 'Желания ' + genitive(nameOf(owner))) + ' · сбылось ' + d + ' из ' + it.length;
+    $('#shelfTitle').textContent = 'Банка №' + n + (n === currentJar(owner) ? ' (наполняется)' : '');
+    $('#shelfSub').textContent = (owner === ME() ? 'Твои желания' : 'Желания ' + genitive(nameOf(owner))) + ' · ' + (n === currentJar(owner) ? it.length + ' из ' + CAP + ' · ' : '') + 'сбылось ' + d + ' из ' + it.length;
     $('#shelfList').innerHTML = it.map(w => '<div class="sl-item st-' + w.status + '"><span class="e">' + esc(iconOf(w.emoji)) + '</span><span class="t">' + esc(w.text) + '</span><span class="st">' + (w.status === 'done' ? '✨ сбылось' : w.status === 'taken' ? '🪄 исполняется' : 'ждёт') + '</span></div>').join('');
     open('#sShelf');
   }
@@ -664,7 +664,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     const meter = '<span class="meter"><i style="width:' + Math.min(100, used / CAP * 100) + '%"></i></span>';
     let line = 'Банка №' + cj + ' · ' + used + ' из ' + CAP;
     if (view === 'partner') line += wish.length ? ' · <span class="jar-hint">нажми, чтобы вытянуть</span>' : '';
-    else if (used && left <= 3) line += ' · ещё ' + left + ' и на полку';
+    else if (used) line += (left <= 3 ? ' · ещё ' + left + ' и на полку' : '') + ' · <span class="jar-hint">нажми, чтобы посмотреть</span>';
     if (!used && cj === 1) line = view === 'partner' ? 'Банка пока пустая' : 'Загадай первое желание внизу';
     $('#jarCount').innerHTML = line + (used ? meter : '');
     renderJar(owner, cj, inJar);
@@ -904,7 +904,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
       return false;
     }
     $('#drawTitle').textContent = drawJar ? 'Из банки №' + drawJar + ' достаётся…' : 'Из банки достаётся…';
-    $('#drawList').style.display = drawJar ? 'flex' : 'none';
+    $('#drawList').style.display = 'flex';
+    $('#drawList').textContent = 'Посмотреть всю банку №' + (drawJar || currentJar(owner));
     $('#drawAgain').disabled = all.length < 2;
     const weight = x => 1 + x.prio * 1.5, total = src.reduce((t, x) => t + weight(x), 0);
     let roll = Math.random() * total, w = src[src.length - 1];
@@ -916,7 +917,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
   }
   $('#jar').addEventListener('click', () => {
     const j = $('#jar'); j.classList.remove('jar-shake'); void j.offsetWidth; j.classList.add('jar-shake');
-    if (view === 'mine') { toast('Это твоя банка. Вытягивать из неё будет ' + nameOf(other(ME()))); return; }
+    if (view === 'mine') { const n = currentJar(ME()); if (jarItems(ME(), n).length) setTimeout(() => openShelfJar(n), 350); else toast('Банка пока пустая. Загадай желание внизу'); return; }
     drawJar = 0;
     setTimeout(() => { if (drawOne()) open('#sDraw'); }, 450);
   });
@@ -928,7 +929,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     drawJar = n;
     setTimeout(() => { if (drawOne()) open('#sDraw'); else openShelfJar(n); }, 450);
   }
-  $('#drawList').addEventListener('click', () => { const n = drawJar; close('#sDraw'); openShelfJar(n); });
+  $('#drawList').addEventListener('click', () => { const n = drawJar || currentJar(other(ME())); close('#sDraw'); openShelfJar(n); });
   $('#shelfDraw').addEventListener('click', () => {
     const n = shelfOpenN; close('#sShelf'); drawJar = n;
     setTimeout(() => { if (drawOne()) open('#sDraw'); }, 200);
