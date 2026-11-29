@@ -1,5 +1,6 @@
 // Service worker: приложение открывается без интернета, а при наличии сети всегда грузится свежая версия.
-const CACHE = 'wishjar-v2';
+const CACHE = 'wishjar-v3';
+const KEEP = ['wishjar-media']; // кэш фото и видео не трогаем при обновлении
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +10,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !KEEP.includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
