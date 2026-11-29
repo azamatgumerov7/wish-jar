@@ -375,7 +375,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.5';
+  const VERSION = '1.5.1';
   const DATA_PATH = 'data.json';
   const CAP = 12;          // желаний в одной банке; заполненная банка уезжает на полку, начинается новая
   const LS = 'wishjar-data', LS_GH = 'wishjar-gh', LS_ME = 'wishjar-me';
@@ -465,11 +465,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     let data = {}; try { data = JSON.parse(b64dec(j.content)); } catch (e) {}
     return { sha: j.sha, data };
   }
+  let lastConflict = 0;
   async function ghPut(g, prevSha) {
     const body = { message: 'Желания ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content: b64enc(JSON.stringify({ app: 'wishjar', v: 1, saved: new Date().toISOString(), state }, null, 1)) };
     if (prevSha) body.sha = prevSha;
     const r = await net(fileUrl(g), { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr(g)), body: JSON.stringify(body) });
-    if (r.status === 409 || r.status === 422) return { conflict: true };
+    if (r.status === 409 || r.status === 422) { lastConflict = r.status; return { conflict: true }; }
     if (!r.ok) throw fail(r.status);
     const j = await r.json();
     return { sha: j.content && j.content.sha };
@@ -496,12 +497,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     syncing = true; if (changeSeq !== syncedSeq) sync.state = 'saving'; renderSync();
     const g = gh; let ok = false;
     try {
-      for (let i = 0; i < 4 && !ok; i++) {
+      for (let i = 0; i < 6 && !ok; i++) {
+        if (i) await new Promise(r => setTimeout(r, 700 * i));   // GitHub иногда отдаёт старую версию файла сразу после записи
         const remote = await ghGet(g);
         if (g !== gh) return false;
         if (remote) { sha = remote.sha; if (remote.data && remote.data.state) state = merge(state, clean(remote.data.state)); }
-        if (assignJars()) changeSeq++;
         else sha = null;
+        if (assignJars()) changeSeq++;
         saveLocal(); render();
         if (remote && changeSeq === syncedSeq) { ok = true; break; }
         const seq = changeSeq;
@@ -509,7 +511,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
         if (res.conflict) continue;
         sha = res.sha; syncedSeq = seq; saveLocal(); ok = true;
       }
-      if (!ok) { const e = new Error('conflict'); e.kind = 'http'; throw e; }
+      if (!ok) { const e = new Error('conflict'); e.kind = 'http'; e.status = lastConflict || 409; throw e; }
       sync = { state: changeSeq === syncedSeq ? 'ok' : 'saving', at: now(), err: null };
     } catch (e) {
       sync = { state: 'error', at: sync.at, err: e };
