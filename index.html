@@ -168,7 +168,7 @@ input.in:focus,textarea.in:focus{border-color:var(--gold);box-shadow:0 0 0 3px r
 .shelf-row::-webkit-scrollbar{display:none}
 .shelf-board{height:10px;margin-top:-2px;border-radius:4px;background:linear-gradient(180deg,#c9972e,#7d5a1d);box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .mini{flex:0 0 auto;width:66px;border:0;background:none;color:var(--muted);font:700 11px var(--f-body);cursor:pointer;padding:0;text-align:center}
-.mini svg{width:66px;height:74px;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.mini svg{width:66px;height:74px;display:block;transform-origin:50% 100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
 .mini span{display:block;margin:-2px 0 4px}
 .jarbox.to-shelf svg{animation:toShelf .9s ease-in forwards}
 @keyframes toShelf{0%{transform:none}30%{transform:scale(1.08) rotate(-3deg)}100%{transform:translate(0,160px) scale(.28);opacity:0}}
@@ -189,7 +189,7 @@ input.in:focus,textarea.in:focus{border-color:var(--gold);box-shadow:0 0 0 3px r
 .sl-item .e{font-size:22px}
 .sl-item .t{flex:1;font-weight:600}
 .sl-item .st{font-size:12px;color:var(--muted);white-space:nowrap}
-.sl-item.done .st{color:var(--gold)}
+.sl-item.st-done .st{color:var(--gold)}
 .ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.24em;flex:0 0 auto}
 .ic .f{fill:currentColor;stroke:none}
 .wemoji .ic{width:26px;height:26px;color:var(--gold-2);stroke-width:1.6}
@@ -334,17 +334,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
   <h2 id="shelfTitle">Банка</h2>
   <p id="shelfSub"></p>
   <div id="shelfList"></div>
-  <div class="row"><button class="btn gold" data-close>Закрыть</button></div>
+  <div class="row"><button class="btn ghost" data-close>Закрыть</button><button class="btn pink" id="shelfDraw">🪄 Вытянуть желание</button></div>
 </div></div>
 
 <!-- Вытянуть желание -->
 <div class="sheet-bg" id="sDraw"><div class="sheet draw">
-  <h2>Из банки достаётся…</h2>
+  <h2 id="drawTitle">Из банки достаётся…</h2>
   <div class="scroll" id="drawCard"></div>
   <div class="row">
     <button class="btn ghost" id="drawAgain">Ещё раз</button>
     <button class="btn pink" id="drawTake">Беру исполнять</button>
   </div>
+  <button class="btn small ghost" id="drawList" style="margin:12px auto 0;display:none">Посмотреть всю банку</button>
 </div></div>
 
 <!-- Первый запуск: кто ты -->
@@ -375,7 +376,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.5.1';
+  const VERSION = '1.6';
   const DATA_PATH = 'data.json';
   const CAP = 12;          // желаний в одной банке; заполненная банка уезжает на полку, начинается новая
   const LS = 'wishjar-data', LS_GH = 'wishjar-gh', LS_ME = 'wishjar-me';
@@ -613,20 +614,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
     const S = $('#shelf'), cur = currentJar(owner), jars = [];
     for (let n = 1; n < cur; n++) { const it = jarItems(owner, n); if (it.length) jars.push([n, it]); }
     if (!jars.length) { S.innerHTML = ''; return; }
-    S.innerHTML = '<h3>✦ Полка заполненных банок ✦</h3><div class="shelf-row">' + jars.reverse().map(([n, it]) => {
+    S.innerHTML = '<h3>✦ Полка заполненных банок ✦</h3>' + (view === 'partner' ? '<p class="note" style="text-align:center;margin:-2px 0 8px">Нажми на банку, чтобы вытянуть из неё желание</p>' : '') + '<div class="shelf-row">' + jars.reverse().map(([n, it]) => {
       const d = it.filter(w => w.status === 'done').length;
       return '<button class="mini" data-jar="' + n + '">' + miniJar(it, n) + '<span>№' + n + ' · ' + (d === it.length ? 'всё сбылось ✨' : d + ' из ' + it.length) + '</span></button>';
     }).join('') + '</div><div class="shelf-board"></div>';
   }
+  let shelfOpenN = 0;
   function openShelfJar(n) {
+    shelfOpenN = n;
     const owner = ownerOfView(), it = jarItems(owner, n).sort((a, b) => a.created - b.created);
+    $('#shelfDraw').style.display = owner !== ME() && it.some(w => w.status === 'wish') ? '' : 'none';
     const d = it.filter(w => w.status === 'done').length;
     $('#shelfTitle').textContent = 'Банка №' + n;
     $('#shelfSub').textContent = (owner === ME() ? 'Твои желания' : 'Желания ' + genitive(nameOf(owner))) + ' · сбылось ' + d + ' из ' + it.length;
     $('#shelfList').innerHTML = it.map(w => '<div class="sl-item ' + w.status + '"><span class="e">' + esc(iconOf(w.emoji)) + '</span><span class="t">' + esc(w.text) + '</span><span class="st">' + (w.status === 'done' ? '✨ сбылось' : w.status === 'taken' ? '🪄 исполняется' : 'ждёт') + '</span></div>').join('');
     open('#sShelf');
   }
-  $('#shelf').addEventListener('click', e => { const b = e.target.closest('[data-jar]'); if (b) openShelfJar(+b.dataset.jar); });
+  $('#shelf').addEventListener('click', e => { const b = e.target.closest('[data-jar]'); if (b) shelfTap(b); });
   const ME = () => me || 'her';
   const other = who => who === 'him' ? 'her' : 'him';
   const ownerOfView = () => view === 'mine' ? ME() : other(ME());
@@ -889,12 +893,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
   $('#viewer').addEventListener('click', e => { if (e.target.id === 'viewer') closeViewer(); });
   $('#attEdit').addEventListener('click', e => { if (e.target.closest('[data-rm]')) return; const at = e.target.closest('.att'); if (at) openViewer(editAtts[+at.dataset.i]); });
 
+  let drawJar = 0;   // 0: из любой банки (главная), иначе из банки с полки с этим номером
   function drawOne() {
     const owner = other(ME());
-    const pool = alive().filter(w => w.by === owner && w.status === 'wish' && w.id !== drawnId);
-    const all = alive().filter(w => w.by === owner && w.status === 'wish');
+    const all = alive().filter(w => w.by === owner && w.status === 'wish' && (!drawJar || w.jar === drawJar));
+    const pool = all.filter(w => w.id !== drawnId);
     const src = pool.length ? pool : all;
-    if (!src.length) { toast(nameOf(owner) + ' пока ничего не загадал' + (owner === 'her' ? 'а' : '')); return false; }
+    if (!src.length) {
+      toast(drawJar ? 'В банке №' + drawJar + ' все желания уже взяты или сбылись' : nameOf(owner) + ' пока ничего не загадал' + (owner === 'her' ? 'а' : ''));
+      return false;
+    }
+    $('#drawTitle').textContent = drawJar ? 'Из банки №' + drawJar + ' достаётся…' : 'Из банки достаётся…';
+    $('#drawList').style.display = drawJar ? 'flex' : 'none';
+    $('#drawAgain').disabled = all.length < 2;
     const weight = x => 1 + x.prio * 1.5, total = src.reduce((t, x) => t + weight(x), 0);
     let roll = Math.random() * total, w = src[src.length - 1];
     for (const x of src) { roll -= weight(x); if (roll <= 0) { w = x; break; } }
@@ -906,7 +917,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opaci
   $('#jar').addEventListener('click', () => {
     const j = $('#jar'); j.classList.remove('jar-shake'); void j.offsetWidth; j.classList.add('jar-shake');
     if (view === 'mine') { toast('Это твоя банка. Вытягивать из неё будет ' + nameOf(other(ME()))); return; }
+    drawJar = 0;
     setTimeout(() => { if (drawOne()) open('#sDraw'); }, 450);
+  });
+  // банка с полки: у чужой нажатие вытягивает желание из неё, у своей показывает содержимое
+  function shelfTap(btn) {
+    const n = +btn.dataset.jar;
+    if (view === 'mine') { openShelfJar(n); return; }
+    const svg = btn.querySelector('svg'); svg.classList.remove('jar-shake'); void svg.offsetWidth; svg.classList.add('jar-shake');
+    drawJar = n;
+    setTimeout(() => { if (drawOne()) open('#sDraw'); else openShelfJar(n); }, 450);
+  }
+  $('#drawList').addEventListener('click', () => { const n = drawJar; close('#sDraw'); openShelfJar(n); });
+  $('#shelfDraw').addEventListener('click', () => {
+    const n = shelfOpenN; close('#sShelf'); drawJar = n;
+    setTimeout(() => { if (drawOne()) open('#sDraw'); }, 200);
   });
   $('#drawAgain').addEventListener('click', drawOne);
   $('#drawTake').addEventListener('click', () => {
