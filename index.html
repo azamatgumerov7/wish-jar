@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Банка желаний</title>
+<meta name="theme-color" content="#2b1f4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Желания">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#1e1638; --bg2:#2b1f4d; --bg3:#4a3478;
+  --panel:rgba(255,246,235,.07); --panel-2:rgba(255,246,235,.11); --line:rgba(244,201,93,.22);
+  --gold:#f4c95d; --gold-2:#ffe39a; --gold-d:#c9972e;
+  --pink:#f6b4c8; --lav:#c8b4f0; --lav-d:#8f74c9; --cream:#fff6eb; --muted:#cbbfe0;
+  --f-title:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --f-body:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:18px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--f-body);color:var(--cream);font-size:16px;line-height:1.45;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(246,180,200,.22), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(244,201,93,.12), transparent 60%),
+    linear-gradient(180deg,var(--bg2) 0%,var(--bg1) 55%,#160f2b 100%);
+  background-attachment:fixed;overflow-x:hidden;
+}
+/* узор из цветочков и завитков по фону */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23f4c95d' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M10 80c20-30 40-30 60 0s40 30 60 0'/%3E%3Cpath d='M40 62c-6-8-2-16 6-14' /%3E%3Cpath d='M100 98c6 8 2 16-6 14'/%3E%3C/g%3E%3Cg fill='%23f6b4c8'%3E%3Ccircle cx='30' cy='30' r='3'/%3E%3Ccircle cx='24' cy='27' r='3'/%3E%3Ccircle cx='36' cy='27' r='3'/%3E%3Ccircle cx='26' cy='35' r='3'/%3E%3Ccircle cx='34' cy='35' r='3'/%3E%3Ccircle cx='130' cy='130' r='3'/%3E%3Ccircle cx='124' cy='127' r='3'/%3E%3Ccircle cx='136' cy='127' r='3'/%3E%3Ccircle cx='126' cy='135' r='3'/%3E%3Ccircle cx='134' cy='135' r='3'/%3E%3C/g%3E%3Cg fill='%23f4c95d'%3E%3Ccircle cx='30' cy='31' r='1.6'/%3E%3Ccircle cx='130' cy='131' r='1.6'/%3E%3Cpath d='M120 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Cpath d='M40 125l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:160px 160px;
+}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.glow{position:absolute;bottom:-40px;width:var(--s);height:var(--s);border-radius:50%;
+  background:radial-gradient(circle at 50% 45%, #fff2c4 0%, var(--gold) 35%, rgba(244,201,93,0) 72%);
+  filter:blur(.3px);opacity:0;animation:rise var(--d) linear var(--delay) infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}50%{transform:translate(var(--x),-55vh)}90%{opacity:.7}100%{transform:translate(calc(var(--x) * -.5),-110vh);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px calc(110px + var(--safe-b))}
+
+header{text-align:center;padding:8px 0 4px}
+.crest{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:800}
+.crest::before,.crest::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.crest::after{transform:scaleX(-1)}
+h1{font-family:var(--f-title);font-weight:700;font-size:44px;line-height:1;margin:8px 0 4px;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold) 55%,var(--gold-d));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 30px rgba(244,201,93,.25)}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.sub b{color:var(--pink);font-weight:700}
+
+.syncpill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);cursor:pointer}
+.dot{width:7px;height:7px;border-radius:50%;background:#8a7fa6}
+.dot.ok{background:#9fe0a8;box-shadow:0 0 8px #9fe0a8}.dot.saving{background:var(--gold);animation:pulse 1s infinite}.dot.err{background:#ff8f8f}
+@keyframes pulse{50%{opacity:.35}}
+
+/* банка */
+.jarbox{position:relative;display:grid;place-items:center;margin:14px auto 6px;width:220px;height:240px;cursor:pointer;user-select:none}
+.jarbox svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 30px rgba(0,0,0,.35))}
+.jarbox:active svg{transform:scale(.97)}
+.jarbox svg{transition:transform .15s}
+.jar-star{animation:twinkle var(--t) ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes twinkle{50%{opacity:.45;transform:scale(.8)}}
+.jar-count{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--muted)}
+.jar-hint{font-size:12px;color:var(--gold);opacity:.9}
+.jar-shake{animation:shake .6s}
+@keyframes shake{20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+
+/* вкладки */
+.tabs{display:flex;gap:6px;padding:5px;margin:22px 0 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font:700 14px var(--f-body);padding:10px 6px;border-radius:12px;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,rgba(244,201,93,.25),rgba(244,201,93,.1));color:var(--gold-2);box-shadow:inset 0 0 0 1px var(--line)}
+.tab small{opacity:.75;font-weight:600}
+
+.list{display:grid;gap:12px}
+.wish{position:relative;padding:15px 16px 13px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);overflow:hidden;animation:pop .35s ease-out}
+.wish::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(246,180,200,.22),transparent 70%);pointer-events:none}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}}
+.wish.taken{border-color:rgba(246,180,200,.55);background:linear-gradient(135deg,rgba(246,180,200,.14),var(--panel))}
+.wish.done{border-color:rgba(244,201,93,.55);background:linear-gradient(135deg,rgba(244,201,93,.16),rgba(255,246,235,.05))}
+.wtop{display:flex;gap:12px;align-items:flex-start}
+.wemoji{font-size:28px;line-height:1;flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--panel-2);border:1px solid var(--line)}
+.wtext{flex:1;min-width:0;font-size:17px;font-weight:600;word-wrap:break-word;white-space:pre-wrap}
+.wmeta{margin-top:6px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.wmeta .tag{color:var(--pink)}
+.wmeta .gold{color:var(--gold)}
+.wbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel-2);color:var(--cream);font:700 14px var(--f-body);padding:9px 14px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#3a2650;border-color:transparent;box-shadow:0 6px 18px rgba(244,201,93,.25)}
+.btn.pink{background:linear-gradient(180deg,#ffd0de,var(--pink));color:#4a2340;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.small{padding:7px 11px;font-size:13px}
+.btn.icon{padding:7px 10px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+.empty{text-align:center;padding:28px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.empty .big{font-size:38px;display:block;margin-bottom:6px}
+
+/* нижняя кнопка */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safe-b));z-index:5;
+  border:0;padding:15px 26px;border-radius:99px;font:800 16px var(--f-body);color:#3a2650;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:0 10px 30px rgba(244,201,93,.35),0 0 0 6px rgba(244,201,93,.12);white-space:nowrap}
+.fab:active{transform:translateX(-50%) scale(.97)}
+.topbtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(30,22,56,.6);backdrop-filter:blur(6px);color:var(--gold);font-size:19px;cursor:pointer}
+
+/* модальные окна */
+.sheet-bg{position:fixed;inset:0;z-index:20;background:rgba(14,9,28,.6);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:22px 18px calc(22px + var(--safe-b));border-radius:26px 26px 0 0;
+  background:linear-gradient(180deg,#3a2a63,#261b45);border:1px solid var(--line);border-bottom:0;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet h2{font-family:var(--f-title);font-size:30px;margin:0 0 4px;color:var(--gold-2)}
+.sheet p{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+input.in,textarea.in{width:100%;font:600 16px var(--f-body);color:var(--cream);background:rgba(255,246,235,.08);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+textarea.in{min-height:96px;resize:vertical}
+input.in:focus,textarea.in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,201,93,.18)}
+.emojis{display:flex;flex-wrap:wrap;gap:6px}
+.em{width:44px;height:44px;font-size:22px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.em.on{background:rgba(244,201,93,.25);border-color:var(--gold);box-shadow:0 0 0 2px rgba(244,201,93,.25)}
+.row{display:flex;gap:10px;margin-top:18px}
+.row .btn{flex:1;justify-content:center;padding:13px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.who button{padding:18px 10px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--cream);font:800 17px var(--f-body);cursor:pointer}
+.who button span{display:block;font-size:34px;margin-bottom:6px}
+.who button.on{border-color:var(--gold);background:rgba(244,201,93,.18)}
+.sect{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.sect h3{margin:0 0 6px;font-size:16px;color:var(--cream)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all;background:rgba(0,0,0,.25);padding:10px;border-radius:10px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.warn{color:#ffb4b4}
+
+/* вытянутое желание */
+.draw{text-align:center;padding-top:6px}
+.draw .scroll{margin:14px auto;padding:22px 18px;border-radius:20px;max-width:420px;
+  background:linear-gradient(180deg,#fff6e3,#f7e3bf);color:#4a2f55;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 2px rgba(201,151,46,.4);animation:unroll .5s ease-out}
+@keyframes unroll{from{transform:scaleY(.2);opacity:0}}
+.draw .scroll .e{font-size:44px}
+.draw .scroll .t{font-family:var(--f-title);font-size:27px;font-weight:700;line-height:1.15;margin-top:6px}
+.draw .scroll .m{font-size:13px;opacity:.7;margin-top:8px}
+
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;padding:11px 16px;border-radius:14px;background:#3a2a63;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4);font-weight:700;font-size:14px;animation:tin .25s ease-out;max-width:92vw;text-align:center}
+@keyframes tin{from{transform:translate(-50%,-10px);opacity:0}}
+.spark{position:fixed;z-index:30;pointer-events:none;font-size:18px;animation:burst 1s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;opacity:.75}
+@media (prefers-reduced-motion:reduce){.glow,.jar-star{animation:none}.glow{display:none}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<button class="topbtn" id="openSettings" aria-label="Настройки">⚙</button>
+
+<div class="wrap">
+  <header>
+    <div class="crest">✦ сказочный дневник ✦</div>
+    <h1>Банка желаний</h1>
+    <p class="sub" id="greet"></p>
+    <button class="syncpill" id="syncPill"><span class="dot" id="syncDot"></span><span id="syncText">Только это устройство</span></button>
+  </header>
+
+  <div class="jarbox" id="jar" title="Нажми, чтобы вытянуть желание">
+    <svg viewBox="0 0 220 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="glass" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff6eb" stop-opacity=".18"/>
+          <stop offset=".25" stop-color="#fff6eb" stop-opacity=".05"/>
+          <stop offset=".8" stop-color="#fff6eb" stop-opacity=".08"/>
+          <stop offset="1" stop-color="#fff6eb" stop-opacity=".2"/>
+        </linearGradient>
+        <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe39a"/><stop offset="1" stop-color="#c9972e"/>
+        </linearGradient>
+        <radialGradient id="inner" cx=".5" cy=".75" r=".7">
+          <stop offset="0" stop-color="#f4c95d" stop-opacity=".35"/><stop offset="1" stop-color="#f4c95d" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="jarclip"><path d="M58 70 C40 82 34 104 34 130 L34 196 C34 214 48 226 66 226 L154 226 C172 226 186 214 186 196 L186 130 C186 104 180 82 162 70 Z"/></clipPath>
+      </defs>
+      <path d="M58 70 C40 82 34 104 34 130 L34 196 C34 214 48 226 66 226 L154 226 C172 226 186 214 186 196 L186 130 C186 104 180 82 162 70 Z" fill="url(#inner)"/>
+      <g clip-path="url(#jarclip)" id="jarStars" style="filter:drop-shadow(0 0 4px rgba(255,227,154,.6))"></g>
+      <path d="M58 70 C40 82 34 104 34 130 L34 196 C34 214 48 226 66 226 L154 226 C172 226 186 214 186 196 L186 130 C186 104 180 82 162 70 Z" fill="url(#glass)" stroke="#f4c95d" stroke-opacity=".7" stroke-width="2.5"/>
+      <path d="M50 120 C50 104 54 94 62 86" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <rect x="62" y="54" width="96" height="18" rx="6" fill="url(#lid)"/>
+      <rect x="56" y="40" width="108" height="18" rx="8" fill="url(#lid)"/>
+      <path d="M110 58 C96 70 84 66 78 76 M110 58 C124 70 136 66 142 76" stroke="#f6b4c8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M110 50 c-10-14-26-6-18 4 c4 5 12 4 18-4 c6 8 14 9 18 4 c8-10-8-18-18-4z" fill="#f6b4c8" stroke="#e48aa6" stroke-width="1.5"/>
+      <circle cx="110" cy="52" r="4" fill="#ffe39a"/>
+      <g fill="#f4c95d">
+        <path d="M30 40l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" class="jar-star" style="--t:2.4s"/>
+        <path d="M192 30l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" class="jar-star" style="--t:3.1s"/>
+        <path d="M196 110l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z" class="jar-star" style="--t:2s"/>
+      </g>
+    </svg>
+    <div class="jar-count" id="jarCount"></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="wish">Загадано <small id="cWish"></small></button>
+    <button class="tab" data-tab="taken">Исполняется <small id="cTaken"></small></button>
+    <button class="tab" data-tab="done">Сбылось <small id="cDone"></small></button>
+  </div>
+  <div class="list" id="list"></div>
+  <footer>сделано с любовью ✦ <span id="ver"></span></footer>
+</div>
+
+<button class="fab" id="addBtn">✦ Загадать желание</button>
+
+<!-- Новое / редактирование желания -->
+<div class="sheet-bg" id="sAdd"><div class="sheet">
+  <h2 id="addTitle">Загадать желание</h2>
+  <p>Любое: большое, маленькое, смешное, мечтательное.</p>
+  <label class="f" for="wText">Желание</label>
+  <textarea class="in" id="wText" maxlength="400" placeholder="Например: пикник на закате с клубникой"></textarea>
+  <label class="f">Значок</label>
+  <div class="emojis" id="emojiPick"></div>
+  <div class="row">
+    <button class="btn ghost" data-close>Отмена</button>
+    <button class="btn gold" id="saveWish">Положить в банку</button>
+  </div>
+</div></div>
+
+<!-- Вытянуть желание -->
+<div class="sheet-bg" id="sDraw"><div class="sheet draw">
+  <h2>Из банки достаётся…</h2>
+  <div class="scroll" id="drawCard"></div>
+  <div class="row">
+    <button class="btn ghost" id="drawAgain">Ещё раз</button>
+    <button class="btn pink" id="drawTake">Беру исполнять</button>
+  </div>
+</div></div>
+
+<!-- Первый запуск: кто ты -->
+<div class="sheet-bg" id="sWho"><div class="sheet">
+  <h2>Привет!</h2>
+  <p>Кто сейчас держит телефон? Это нужно, чтобы подписывать желания.</p>
+  <div class="who" id="whoPick"></div>
+  <div class="row"><button class="btn gold" id="whoOk" disabled>Готово</button></div>
+</div></div>
+
+<!-- Настройки -->
+<div class="sheet-bg" id="sSet"><div class="sheet">
+  <h2>Настройки</h2>
+  <div>
+    <h3 style="margin:0 0 6px">Кто на этом телефоне</h3>
+    <div class="who" id="whoPick2"></div>
+  </div>
+  <div class="sect">
+    <h3>Имена</h3>
+    <label class="f" for="nHer">Её имя</label><input class="in" id="nHer" maxlength="30">
+    <label class="f" for="nHim">Его имя</label><input class="in" id="nHim" maxlength="30">
+  </div>
+  <div class="sect" id="syncSect"></div>
+  <div class="row"><button class="btn gold" data-close>Закрыть</button></div>
+</div></div>
+
+<script>
+(() => {
+  'use strict';
+  const VERSION = '1.0';
+  const DATA_PATH = 'data.json';
+  const LS = 'wishjar-data', LS_GH = 'wishjar-gh', LS_ME = 'wishjar-me';
+  const DEFAULT_GH = { owner: 'azamatgumerov7', repo: 'wish-jar-data' };
+  const EMOJIS = ['🌸','✨','🎀','🍓','🧁','🌙','🌻','🦋','🎨','📚','🍰','☕','🧸','💐','🎬','🏞️','🛍️','💌','🌊','🎡'];
+
+  /* ---------- данные ---------- */
+  let state = { names: { her: 'Даша', him: 'Азамат', at: 0 }, wishes: [] };
+  let sha = null, gh = null, me = null;
+  let changeSeq = 0, syncedSeq = 0;
+  let sync = { state: 'none', at: 0, err: null }, syncing = false, syncAgain = false, syncTimer = null;
+  let tab = 'wish', editId = null, pickedEmoji = EMOJIS[0], drawnId = null;
+
+  const $ = s => document.querySelector(s);
+  const now = () => Date.now();
+  const uid = () => now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const nameOf = who => who === 'him' ? state.names.him : state.names.her;
+  const fmtDate = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
+
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && s.state) { state = clean(s.state); sha = s.sha || null; if (s.dirty) changeSeq = 1; } } catch (e) {}
+    try { const g = JSON.parse(localStorage.getItem(LS_GH) || 'null'); if (g && g.owner && g.repo && g.token) gh = g; } catch (e) {}
+    try { me = localStorage.getItem(LS_ME); if (me !== 'her' && me !== 'him') me = null; } catch (e) {}
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS, JSON.stringify({ state, sha, dirty: changeSeq !== syncedSeq })); } catch (e) {}
+  }
+  function clean(s) {
+    const out = { names: { her: 'Даша', him: 'Азамат', at: 0 }, wishes: [] };
+    if (s && s.names) out.names = { her: String(s.names.her || 'Даша').slice(0, 30), him: String(s.names.him || 'Азамат').slice(0, 30), at: +s.names.at || 0 };
+    if (s && Array.isArray(s.wishes)) out.wishes = s.wishes.filter(w => w && w.id).map(w => ({
+      id: String(w.id), text: String(w.text || '').slice(0, 400), emoji: String(w.emoji || '✨').slice(0, 8),
+      by: w.by === 'him' ? 'him' : 'her', created: +w.created || 0, status: ['wish','taken','done'].includes(w.status) ? w.status : 'wish',
+      takenBy: w.takenBy === 'her' ? 'her' : w.takenBy === 'him' ? 'him' : null, takenAt: +w.takenAt || 0, doneAt: +w.doneAt || 0,
+      updated: +w.updated || 0, deleted: !!w.deleted
+    }));
+    return out;
+  }
+  // Слияние: по каждому желанию побеждает последняя правка
+  function merge(a, b) {
+    const map = new Map();
+    for (const w of a.wishes) map.set(w.id, w);
+    for (const w of b.wishes) { const x = map.get(w.id); if (!x || w.updated > x.updated) map.set(w.id, w); }
+    return { names: b.names.at > a.names.at ? b.names : a.names, wishes: [...map.values()] };
+  }
+  function change() { changeSeq++; saveLocal(); render(); scheduleSync(); }
+  function touch(w, patch) { Object.assign(w, patch, { updated: now() }); change(); }
+
+  /* ---------- GitHub ---------- */
+  const b64enc = str => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+  const b64dec = b64 => { const bin = atob(String(b64).replace(/\s/g, '')); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); };
+  const hdr = g => ({ 'Authorization': 'Bearer ' + g.token, 'Accept': 'application/vnd.github+json' });
+  const repoUrl = g => 'https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + encodeURIComponent(g.repo);
+  const fileUrl = g => repoUrl(g) + '/contents/' + DATA_PATH;
+  function fail(status) { const e = new Error('GitHub ' + status); e.kind = status === 401 ? 'auth' : status === 403 ? 'forbidden' : status === 404 ? 'notfound' : 'http'; e.status = status; return e; }
+  async function net(url, opts) { try { return await fetch(url, opts); } catch (e) { const er = new Error('offline'); er.kind = 'offline'; throw er; } }
+  async function ghGet(g) {
+    const r = await net(fileUrl(g) + '?t=' + now(), { headers: hdr(g), cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw fail(r.status);
+    const j = await r.json();
+    let data = {}; try { data = JSON.parse(b64dec(j.content)); } catch (e) {}
+    return { sha: j.sha, data };
+  }
+  async function ghPut(g, prevSha) {
+    const body = { message: 'Желания ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content: b64enc(JSON.stringify({ app: 'wishjar', v: 1, saved: new Date().toISOString(), state }, null, 1)) };
+    if (prevSha) body.sha = prevSha;
+    const r = await net(fileUrl(g), { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr(g)), body: JSON.stringify(body) });
+    if (r.status === 409 || r.status === 422) return { conflict: true };
+    if (!r.ok) throw fail(r.status);
+    const j = await r.json();
+    return { sha: j.content && j.content.sha };
+  }
+  function errText(e) {
+    switch (e && e.kind) {
+      case 'auth': return 'GitHub не принял ключ: он неверный или истёк. Вставь новый в настройках.';
+      case 'forbidden': return 'У ключа нет права записи (нужно Contents — Read and write).';
+      case 'notfound': return 'Репозиторий с данными не найден или ключ выдан не на него.';
+      case 'offline': return 'Нет интернета — всё сохранено на телефоне и отправится позже.';
+      default: return 'GitHub ответил ошибкой' + (e && e.status ? ' ' + e.status : '') + '. Попробую ещё раз позже.';
+    }
+  }
+  function scheduleSync(delay) {
+    if (!gh) { renderSync(); return; }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, delay == null ? 1200 : delay);
+    renderSync();
+  }
+  async function syncNow() {
+    if (!gh) return false;
+    if (syncing) { syncAgain = true; return false; }
+    clearTimeout(syncTimer);
+    syncing = true; if (changeSeq !== syncedSeq) sync.state = 'saving'; renderSync();
+    const g = gh; let ok = false;
+    try {
+      for (let i = 0; i < 4 && !ok; i++) {
+        const remote = await ghGet(g);
+        if (g !== gh) return false;
+        if (remote) { sha = remote.sha; if (remote.data && remote.data.state) state = merge(state, clean(remote.data.state)); }
+        else sha = null;
+        saveLocal(); render();
+        if (remote && changeSeq === syncedSeq) { ok = true; break; }
+        const seq = changeSeq;
+        const res = await ghPut(g, sha);
+        if (res.conflict) continue;
+        sha = res.sha; syncedSeq = seq; saveLocal(); ok = true;
+      }
+      if (!ok) { const e = new Error('conflict'); e.kind = 'http'; throw e; }
+      sync = { state: changeSeq === syncedSeq ? 'ok' : 'saving', at: now(), err: null };
+    } catch (e) {
+      sync = { state: 'error', at: sync.at, err: e };
+      if (e.kind !== 'offline') toast(errText(e));
+    } finally {
+      syncing = false; renderSync();
+      if (syncAgain) { syncAgain = false; scheduleSync(300); }
+    }
+    return ok;
+  }
+  async function connect(owner, repo, token) {
+    const g = { owner: owner.trim(), repo: repo.trim(), token: token.trim() };
+    const r = await net(repoUrl(g), { headers: hdr(g), cache: 'no-store' });
+    if (!r.ok) throw fail(r.status);
+    const info = await r.json();
+    if (info.permissions && info.permissions.push === false) throw fail(403);
+    gh = g; sha = null;
+    try { localStorage.setItem(LS_GH, JSON.stringify(gh)); } catch (e) {}
+    const ok = await syncNow();
+    if (!ok) throw (sync.err || fail(0));
+  }
+  function inviteLink() {
+    const payload = b64enc(JSON.stringify({ o: gh.owner, r: gh.repo, t: gh.token }));
+    return location.origin + location.pathname + '#join=' + encodeURIComponent(payload);
+  }
+  // Приглашение: ссылка вида …#join=… подключает телефон сразу
+  async function handleJoin() {
+    const m = location.hash.match(/^#join=(.+)$/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const j = JSON.parse(b64dec(decodeURIComponent(m[1])));
+      if (!me) setMe('her');
+      await connect(j.o, j.r, j.t);
+      toast('Телефон подключён — желания теперь общие ✨');
+    } catch (e) { toast('Не удалось подключиться по ссылке: ' + errText(e)); }
+  }
+
+  /* ---------- интерфейс ---------- */
+  function toast(msg) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+  function sparkle(x, y, n) {
+    const ch = ['✦','✨','💛','🌸','✧'];
+    for (let i = 0; i < (n || 14); i++) {
+      const s = document.createElement('div'); s.className = 'spark'; s.textContent = ch[i % ch.length];
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 90;
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d - 30 + 'px'); s.style.setProperty('--r', (Math.random() * 360) + 'deg');
+      document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+    }
+  }
+  function open(id) { $(id).classList.add('on'); }
+  function close(id) { $(id).classList.remove('on'); }
+  document.querySelectorAll('.sheet-bg').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg || e.target.hasAttribute('data-close')) { if (bg.id === 'sWho' && !me) return; close('#' + bg.id); if (bg.id === 'sSet') saveNames(); } });
+  });
+
+  const alive = () => state.wishes.filter(w => !w.deleted);
+  function render() {
+    const ws = alive();
+    const by = st => ws.filter(w => w.status === st);
+    const wish = by('wish'), taken = by('taken'), done = by('done');
+    $('#cWish').textContent = wish.length || ''; $('#cTaken').textContent = taken.length || ''; $('#cDone').textContent = done.length || '';
+    const other = me === 'him' ? state.names.her : state.names.him;
+    $('#greet').innerHTML = me ? (me === 'her' ? 'Загадывай — <b>' + esc(state.names.him) + '</b> исполнит' : 'Желания <b>' + esc(state.names.her) + '</b> ждут волшебника') : '';
+    $('#jarCount').innerHTML = wish.length ? plural(wish.length, 'желание', 'желания', 'желаний') + ' в банке · <span class="jar-hint">нажми, чтобы вытянуть</span>' : (done.length ? 'Сбылось уже ' + done.length + ' ✨' : 'Банка пока пустая');
+    renderJar(wish.length, taken.length, done.length);
+
+    let items = tab === 'wish' ? wish.sort((a, b) => b.created - a.created) : tab === 'taken' ? taken.sort((a, b) => b.takenAt - a.takenAt) : done.sort((a, b) => b.doneAt - a.doneAt);
+    const L = $('#list');
+    if (!items.length) {
+      L.innerHTML = '<div class="empty"><span class="big">' + (tab === 'wish' ? '🫙' : tab === 'taken' ? '🪄' : '🌟') + '</span>' +
+        (tab === 'wish' ? 'Здесь появятся желания. Нажми «Загадать желание» внизу.' : tab === 'taken' ? 'Пока никто ничего не исполняет. Вытяни желание из банки!' : 'Исполненные желания будут сиять здесь.') + '</div>';
+      return;
+    }
+    L.innerHTML = items.map(w => {
+      let meta = '<span>загадал' + (w.by === 'her' ? 'а' : '') + ' <span class="tag">' + esc(nameOf(w.by)) + '</span></span><span>' + fmtDate(w.created) + '</span>';
+      if (w.status === 'taken') meta += '<span class="tag">🪄 исполняет ' + esc(nameOf(w.takenBy || (w.by === 'her' ? 'him' : 'her'))) + '</span>';
+      if (w.status === 'done') meta += '<span class="gold">✨ сбылось ' + fmtDate(w.doneAt) + '</span>';
+      let btns = '';
+      if (w.status === 'wish') btns = '<button class="btn pink small" data-act="take">🪄 Исполню</button><button class="btn small ghost" data-act="done">✨ Уже сбылось</button>';
+      else if (w.status === 'taken') btns = '<button class="btn gold small" data-act="done">✨ Сбылось!</button><button class="btn small ghost" data-act="back">Вернуть в банку</button>';
+      else btns = '<button class="btn small ghost" data-act="back">Вернуть в банку</button>';
+      if (w.status !== 'done') btns += '<button class="btn small ghost icon" data-act="edit" aria-label="Изменить">✎</button>';
+      btns += '<button class="btn small ghost icon" data-act="del" aria-label="Удалить">🗑</button>';
+      return '<div class="wish ' + w.status + '" data-id="' + esc(w.id) + '"><div class="wtop"><div class="wemoji">' + esc(w.emoji) + '</div><div style="flex:1;min-width:0"><div class="wtext">' + esc(w.text) + '</div><div class="wmeta">' + meta + '</div></div></div><div class="wbtns">' + btns + '</div></div>';
+    }).join('');
+  }
+  // Звёздочки в банке: розовые — загаданные, золотые — исполненные
+  let jarKey = '';
+  function renderJar(nw, nt, nd) {
+    const key = nw + '|' + nt + '|' + nd; if (key === jarKey) return; jarKey = key;
+    const g = $('#jarStars'); let html = '';
+    const total = Math.min(nw + nt + nd, 42);
+    const cols = ['#f6b4c8', '#ffd0de', '#c8b4f0'];
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < total; i++) {
+      const row = Math.floor(i / 6), x = 54 + (i % 6) * 22 + (row % 2 ? 10 : 0) + rnd() * 6 - 3, y = 210 - row * 19 - rnd() * 5;
+      const isDone = i < nd, isTaken = !isDone && i < nd + nt;
+      const c = isDone ? '#f4c95d' : isTaken ? '#ffffff' : cols[i % 3];
+      const r = 10 + rnd() * 3;
+      html += '<path class="jar-star" style="--t:' + (2 + rnd() * 2).toFixed(1) + 's" fill="' + c + '" opacity=".95" d="M' + x + ' ' + (y - r) + 'L' + (x + r * .3) + ' ' + (y - r * .3) + 'L' + (x + r) + ' ' + y + 'L' + (x + r * .3) + ' ' + (y + r * .3) + 'L' + x + ' ' + (y + r) + 'L' + (x - r * .3) + ' ' + (y + r * .3) + 'L' + (x - r) + ' ' + y + 'L' + (x - r * .3) + ' ' + (y - r * .3) + 'Z"/>';
+    }
+    g.innerHTML = html;
+  }
+  function renderSync() {
+    const dot = $('#syncDot'), txt = $('#syncText');
+    dot.className = 'dot';
+    if (!gh) { txt.textContent = 'Только это устройство'; }
+    else if (sync.state === 'error' && sync.err && sync.err.kind === 'offline') { dot.classList.add('saving'); txt.textContent = 'Нет интернета · сохранено на телефоне'; }
+    else if (sync.state === 'error') { dot.classList.add('err'); txt.textContent = 'Ошибка синхронизации'; }
+    else if (sync.state === 'saving' || changeSeq !== syncedSeq) { dot.classList.add('saving'); txt.textContent = 'Сохраняю…'; }
+    else if (sync.state === 'ok') { dot.classList.add('ok'); txt.textContent = 'Общая банка · синхронизировано'; }
+    else { dot.classList.add('saving'); txt.textContent = 'Подключаюсь…'; }
+  }
+
+  /* ---------- действия ---------- */
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.closest('.wish').dataset.id, w = state.wishes.find(x => x.id === id); if (!w) return;
+    const act = b.dataset.act, r = b.getBoundingClientRect();
+    if (act === 'take') { touch(w, { status: 'taken', takenBy: me || 'him', takenAt: now() }); toast('🪄 ' + nameOf(me || 'him') + ' берётся исполнить!'); }
+    if (act === 'done') { touch(w, { status: 'done', doneAt: now(), takenAt: w.takenAt || now() }); sparkle(r.left + r.width / 2, r.top, 22); toast('✨ Желание сбылось!'); }
+    if (act === 'back') touch(w, { status: 'wish', takenBy: null, takenAt: 0, doneAt: 0 });
+    if (act === 'edit') openAdd(w);
+    if (act === 'del' && confirm('Удалить это желание?')) touch(w, { deleted: true });
+  });
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    tab = t.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); render();
+  }));
+
+  function renderEmojis() {
+    $('#emojiPick').innerHTML = EMOJIS.map(e => '<button class="em' + (e === pickedEmoji ? ' on' : '') + '" data-e="' + e + '">' + e + '</button>').join('');
+  }
+  $('#emojiPick').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; pickedEmoji = b.dataset.e; renderEmojis(); });
+  function openAdd(w) {
+    editId = w ? w.id : null;
+    $('#addTitle').textContent = w ? 'Изменить желание' : 'Загадать желание';
+    $('#saveWish').textContent = w ? 'Сохранить' : 'Положить в банку';
+    $('#wText').value = w ? w.text : '';
+    pickedEmoji = w ? w.emoji : EMOJIS[Math.floor(Math.random() * 8)];
+    renderEmojis(); open('#sAdd'); setTimeout(() => $('#wText').focus(), 250);
+  }
+  $('#addBtn').addEventListener('click', () => openAdd(null));
+  $('#saveWish').addEventListener('click', () => {
+    const text = $('#wText').value.trim(); if (!text) { $('#wText').focus(); return; }
+    if (editId) { const w = state.wishes.find(x => x.id === editId); if (w) touch(w, { text, emoji: pickedEmoji }); }
+    else {
+      const t = now();
+      state.wishes.push({ id: uid(), text, emoji: pickedEmoji, by: me || 'her', created: t, status: 'wish', takenBy: null, takenAt: 0, doneAt: 0, updated: t, deleted: false });
+      tab = 'wish'; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === 'wish'));
+      change();
+      const r = $('#jar').getBoundingClientRect(); setTimeout(() => sparkle(r.left + r.width / 2, r.top + r.height / 2, 16), 250);
+      $('#jar').classList.remove('jar-shake'); void $('#jar').offsetWidth; $('#jar').classList.add('jar-shake');
+    }
+    close('#sAdd');
+  });
+
+  function drawOne() {
+    const pool = alive().filter(w => w.status === 'wish' && w.id !== drawnId);
+    const all = alive().filter(w => w.status === 'wish');
+    const src = pool.length ? pool : all;
+    if (!src.length) { toast('В банке пока нет желаний 🫙'); return false; }
+    const w = src[Math.floor(Math.random() * src.length)]; drawnId = w.id;
+    $('#drawCard').innerHTML = '<div class="e">' + esc(w.emoji) + '</div><div class="t">' + esc(w.text) + '</div><div class="m">загадал' + (w.by === 'her' ? 'а ' : ' ') + esc(nameOf(w.by)) + ' · ' + fmtDate(w.created) + '</div>';
+    $('#drawCard').style.animation = 'none'; void $('#drawCard').offsetWidth; $('#drawCard').style.animation = '';
+    return true;
+  }
+  $('#jar').addEventListener('click', () => {
+    const j = $('#jar'); j.classList.remove('jar-shake'); void j.offsetWidth; j.classList.add('jar-shake');
+    setTimeout(() => { if (drawOne()) open('#sDraw'); }, 450);
+  });
+  $('#drawAgain').addEventListener('click', drawOne);
+  $('#drawTake').addEventListener('click', () => {
+    const w = state.wishes.find(x => x.id === drawnId); close('#sDraw'); if (!w) return;
+    touch(w, { status: 'taken', takenBy: me || 'him', takenAt: now() });
+    tab = 'taken'; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === 'taken')); render();
+    toast('🪄 Желание в работе!');
+  });
+
+  /* ---------- кто ты ---------- */
+  function whoHtml(sel) {
+    return '<button data-me="her" class="' + (sel === 'her' ? 'on' : '') + '"><span>👸</span>' + esc(state.names.her) + '</button>' +
+           '<button data-me="him" class="' + (sel === 'him' ? 'on' : '') + '"><span>🤴</span>' + esc(state.names.him) + '</button>';
+  }
+  let whoTmp = null;
+  function setMe(v) { me = v; try { localStorage.setItem(LS_ME, v); } catch (e) {} render(); }
+  $('#whoPick').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if (!b) return; whoTmp = b.dataset.me; $('#whoPick').innerHTML = whoHtml(whoTmp); $('#whoOk').disabled = false; });
+  $('#whoOk').addEventListener('click', () => { if (whoTmp) { setMe(whoTmp); close('#sWho'); } });
+  $('#whoPick2').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if (!b) return; setMe(b.dataset.me); $('#whoPick2').innerHTML = whoHtml(me); });
+
+  /* ---------- настройки ---------- */
+  function saveNames() {
+    const h = $('#nHer').value.trim() || 'Даша', m = $('#nHim').value.trim() || 'Азамат';
+    if (h !== state.names.her || m !== state.names.him) { state.names = { her: h, him: m, at: now() }; change(); }
+  }
+  function renderSyncSect() {
+    const S = $('#syncSect');
+    if (gh) {
+      S.innerHTML = '<h3>Общая банка</h3><p>Подключено к <b>' + esc(gh.owner + '/' + gh.repo) + '</b>. ' + (sync.at ? 'Последняя синхронизация: ' + new Date(sync.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '.' : '') + '</p>' +
+        (sync.state === 'error' && sync.err ? '<p class="warn">' + esc(errText(sync.err)) + '</p>' : '') +
+        '<div class="wbtns"><button class="btn gold" id="invite">💌 Пригласить второй телефон</button><button class="btn" id="syncBtn">Обновить</button></div>' +
+        '<p class="note">Ссылка-приглашение содержит ключ доступа к банке — отправляй её только своей половинке.</p>' +
+        '<div class="wbtns"><button class="btn ghost small" id="disc">Отключить этот телефон</button></div>';
+      $('#invite').onclick = async () => {
+        const link = inviteLink();
+        if (navigator.share) { try { await navigator.share({ title: 'Банка желаний', text: 'Открой — это наша банка желаний ✨', url: link }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована — отправь её 💌'); } catch (e) { prompt('Скопируй ссылку:', link); }
+      };
+      $('#syncBtn').onclick = () => syncNow().then(ok => { if (ok) toast('Синхронизировано ✨'); renderSyncSect(); });
+      $('#disc').onclick = () => { if (!confirm('Отключить синхронизацию на этом телефоне? Желания останутся в GitHub.')) return; gh = null; sha = null; try { localStorage.removeItem(LS_GH); } catch (e) {} sync = { state: 'none', at: 0, err: null }; renderSync(); renderSyncSect(); };
+    } else {
+      S.innerHTML = '<h3>Сделать банку общей</h3><p>Вставь ключ доступа GitHub (начинается с <b>github_pat_</b>), и желания будут видны на обоих телефонах.</p>' +
+        '<label class="f" for="gOwner">Логин GitHub</label><input class="in" id="gOwner" value="' + esc(DEFAULT_GH.owner) + '" autocapitalize="off" autocomplete="off">' +
+        '<label class="f" for="gRepo">Репозиторий с данными</label><input class="in" id="gRepo" value="' + esc(DEFAULT_GH.repo) + '" autocapitalize="off" autocomplete="off">' +
+        '<label class="f" for="gToken">Ключ доступа</label><input class="in" id="gToken" type="password" placeholder="github_pat_…" autocapitalize="off" autocomplete="off">' +
+        '<div class="wbtns"><button class="btn gold" id="conn">Подключить</button></div><p class="note" id="connMsg"></p>';
+      $('#conn').onclick = async () => {
+        const b = $('#conn'); b.disabled = true; $('#connMsg').textContent = 'Проверяю…';
+        try { await connect($('#gOwner').value, $('#gRepo').value, $('#gToken').value); toast('Банка стала общей ✨'); renderSyncSect(); }
+        catch (e) { $('#connMsg').textContent = errText(e); $('#connMsg').className = 'note warn'; b.disabled = false; }
+      };
+    }
+  }
+  function openSettings() {
+    $('#whoPick2').innerHTML = whoHtml(me);
+    $('#nHer').value = state.names.her; $('#nHim').value = state.names.him;
+    renderSyncSect(); open('#sSet');
+  }
+  $('#openSettings').addEventListener('click', openSettings);
+  $('#syncPill').addEventListener('click', openSettings);
+
+  /* ---------- летящие огоньки ---------- */
+  function sky() {
+    const S = $('#sky'); let h = '';
+    for (let i = 0; i < 14; i++) {
+      const s = 6 + Math.random() * 14;
+      h += '<div class="glow" style="left:' + (Math.random() * 100) + '%;--s:' + s + 'px;--d:' + (16 + Math.random() * 18) + 's;--delay:-' + (Math.random() * 30) + 's;--x:' + (Math.random() * 80 - 40) + 'px"></div>';
+    }
+    S.innerHTML = h;
+  }
+
+  /* ---------- запуск ---------- */
+  load(); sky(); $('#ver').textContent = 'v' + VERSION;
+  render(); renderSync();
+  handleJoin().then(() => {
+    if (!me) { $('#whoPick').innerHTML = whoHtml(null); open('#sWho'); }
+    if (gh) syncNow();
+  });
+  // Подтягиваем свежие желания, когда приложение открывают, и раз в минуту
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && gh) syncNow(); });
+  setInterval(() => { if (!document.hidden && gh) syncNow(); }, 60000);
+  window.addEventListener('online', () => { if (gh) syncNow(); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+})();
+</script>
+</body>
+</html>
